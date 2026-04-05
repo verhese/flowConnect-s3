@@ -66,7 +66,7 @@ public class S3ObjectStorage extends AbstractCommunicationChannel {
 
             // Set custom endpoint if provided
             if (config.getEndpoint() != null) {
-                builder.endpointOverride(URI.create(config.getEndpoint()));
+                builder.endpointOverride(URI.create(normalizeEndpoint(config.getEndpoint())));
             }
 
             // Set path style if needed
@@ -307,5 +307,22 @@ public class S3ObjectStorage extends AbstractCommunicationChannel {
             markDisconnected();
             logger.info("S3 connection closed");
         }
+    }
+
+    private String normalizeEndpoint(String endpoint) {
+        if (endpoint == null) {
+            return null;
+        }
+
+        String value = endpoint.trim();
+        if (value.isEmpty()) {
+            return value;
+        }
+
+        if (value.startsWith("http://") || value.startsWith("https://")) {
+            return value;
+        }
+
+        return "http://" + value;
     }
 }
