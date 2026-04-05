@@ -1,0 +1,24 @@
+# Ignore build outputs
+/target/
+*.jar
+*.class
+*.log
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+*.swp
+*.swo
+*~
+
+# Maven
+.m2/
+pom.xml.bak
+
+# OS
+.DS_Store
+Thumbs.db
+*.exe
