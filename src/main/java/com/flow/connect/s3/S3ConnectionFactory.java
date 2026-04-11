@@ -78,8 +78,13 @@ public class S3ConnectionFactory {
     public static synchronized void closeSingleton() {
         if (instance != null) {
             logger.info("Closing S3 singleton instance");
-            instance.close();
-            instance = null;
+            try {
+                instance.close();
+            } catch (ChannelException e) {
+                logger.error("Error closing S3 singleton", e);
+            } finally {
+                instance = null;
+            }
         }
     }
 
@@ -142,7 +147,11 @@ public class S3ConnectionFactory {
                 logger.warn("✗ S3 connection failed");
             }
 
-            storage.close();
+            try {
+                storage.close();
+            } catch (ChannelException e) {
+                logger.error("Error closing storage connection", e);
+            }
         } catch (Exception e) {
             logger.error("✗ Failed to establish S3 connection: {}", e.getMessage(), e);
             System.exit(1);

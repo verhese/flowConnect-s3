@@ -72,30 +72,52 @@ class S3ObjectStorageMinioIntegrationTest {
         config.setAccessKeyId(MINIO_ACCESS_KEY);
         config.setSecretAccessKey(MINIO_SECRET_KEY);
 
-        S3ObjectStorage storage = S3ConnectionFactory.createConnection(config);
-        assertTrue(storage.isConnected(), "Storage should be connected to MinIO");
+        try (S3ObjectStorage storage = S3ConnectionFactory.createConnection(config)) {
+            assertTrue(storage.isConnected(), "Storage should be connected to MinIO");
 
-        String objectKey = "integration/hello.txt";
-        byte[] payload = "hello-from-testcontainers".getBytes(StandardCharsets.UTF_8);
+            String objectKey = "integration/hello.txt";
+            byte[] payload = "hello-from-testcontainers".getBytes(StandardCharsets.UTF_8);
 
-        OperationResult pushResult = storage.push(new ChannelMessage(objectKey, payload, Map.of()));
-        assertTrue(pushResult.success(), "Push operation should succeed");
-        assertNotNull(pushResult.reference(), "Push should return eTag reference");
+            OperationResult pushResult = storage.push(new ChannelMessage(objectKey, payload, Map.of()));
+            assertTrue(pushResult.success(), "Push operation should succeed");
+            assertNotNull(pushResult.reference(), "Push should return eTag reference");
 
-        PullResult pullResult = storage.pull(new PullRequest(1, Map.of("key", objectKey)));
-        assertEquals(1, pullResult.messages().size(), "Pull should return one message");
-        assertEquals(objectKey, pullResult.messages().get(0).id(), "Pulled message id should match key");
-        assertArrayEquals(payload, pullResult.messages().get(0).payload(), "Pulled payload should match uploaded data");
+            PullResult pullResult = storage.pull(new PullRequest(1, Map.of("key", objectKey)));
+            assertEquals(1, pullResult.messages().size(), "Pull should return one message");
+            assertEquals(objectKey, pullResult.messages().get(0).id(), "Pulled message id should match key");
+            assertArrayEquals(payload, pullResult.messages().get(0).payload(), "Pulled payload should match uploaded data");
 
-        QueryResult queryResult = storage.query(new QueryRequest("list-objects", Map.of("prefix", "integration/")));
-        assertFalse(queryResult.records().isEmpty(), "Query should return at least one record");
-        boolean containsUploadedObject = queryResult.records().stream()
-                .map(row -> row.get("key"))
-                .anyMatch(objectKey::equals);
-        assertTrue(containsUploadedObject, "Query results should contain the uploaded object key");
+            QueryResult queryResult = storage.query(new QueryRequest("list-objects", Map.of("prefix", "integration/")));
+            assertFalse(queryResult.records().isEmpty(), "Query should return at least one record");
+            boolean containsUploadedObject = queryResult.records().stream()
+                    .map(row -> row.get("key"))
+                    .anyMatch(objectKey::equals);
+            assertTrue(containsUploadedObject, "Query results should contain the uploaded object key");
+        }
+        // Connection will be automatically closed when exiting try-with-resources block
+    }
 
-        storage.close();
-        assertFalse(storage.isConnected(), "Storage should be disconnected after close");
+    @Test
+    @DisplayName("Should verify channel is disconnected after try-with-resources auto-close")
+    void shouldVerifyAutoCloseDisconnects() throws Exception {
+        String endpoint = "http://" + minio.getHost() + ":" + minio.getMappedPort(9000);
+        createBucketIfMissing(endpoint, BUCKET);
+
+        S3Configuration config = new S3Configuration();
+        config.setRegion("us-east-1");
+        config.setBucket(BUCKET);
+        config.setEndpoint(endpoint);
+        config.setUsePathStyle(true);
+        config.setAccessKeyId(MINIO_ACCESS_KEY);
+        config.setSecretAccessKey(MINIO_SECRET_KEY);
+
+        S3ObjectStorage storage;
+        try (S3ObjectStorage tempStorage = S3ConnectionFactory.createConnection(config)) {
+            assertTrue(tempStorage.isConnected(), "Storage should be connected");
+            storage = tempStorage;
+        }
+        // After try-with-resources block, close() should have been called automatically
+        assertFalse(storage.isConnected(), "Storage should be disconnected after try-with-resources auto-close");
     }
 
     private static void createBucketIfMissing(String endpoint, String bucketName) {

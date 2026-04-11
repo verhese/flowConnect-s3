@@ -1,0 +1,21 @@
+{
+	"folders": [
+		{
+			"path": "."
+		}
+	],
+	"settings": {
+		"java.configuration.updateBuildConfiguration": "interactive",
+		"chat.tools.terminal.autoApprove": {
+			"/^& \"C:\\\\sysprogs\\\\apache-maven-3\\.9\\.14\\\\bin\\\\mvn\\.cmd\" clean test -f \"c:\\\\sysdata\\\\flow\\\\connect\\\\s3\\\\pom\\.xml\"$/": {
+				"approve": true,
+				"matchCommandLine": true
+			},
+			"/^& \"C:\\\\sysprogs\\\\apache-maven-3\\.9\\.14\\\\bin\\\\mvn\\.cmd\" test -f \"c:\\\\sysdata\\\\flow\\\\connect\\\\s3\\\\pom\\.xml\"$/": {
+				"approve": true,
+				"matchCommandLine": true
+			},
+			"mvn clean": true
+		}
+	}
+}

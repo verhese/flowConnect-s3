@@ -84,4 +84,35 @@ class S3ObjectStorageTest {
         config.setEndpoint(endpoint);
         assertEquals(endpoint, config.getEndpoint());
     }
+
+    @Test
+    @DisplayName("Should implement AutoCloseable interface")
+    void testImplementsAutoCloseable() {
+        storage = new S3ObjectStorage(config);
+        assertTrue(storage instanceof AutoCloseable, "S3ObjectStorage should implement AutoCloseable");
+    }
+
+    @Test
+    @DisplayName("Should allow use in try-with-resources pattern")
+    void testTryWithResourcesPattern() {
+        // Verify that the class can be used in try-with-resources syntax
+        // (This test mainly verifies compilation and no errors during instantiation)
+        assertDoesNotThrow(() -> {
+            S3ObjectStorage s3Storage = new S3ObjectStorage(config);
+            assertNotNull(s3Storage);
+            // In a real scenario, we would connect and use it
+            // here we verify that close() can be called without error
+            s3Storage.close();
+        });
+    }
+
+    @Test
+    @DisplayName("Should handle multiple close calls gracefully (idempotent)")
+    void testCloseIsIdempotent() {
+        storage = new S3ObjectStorage(config);
+        // First close should not throw
+        assertDoesNotThrow(() -> storage.close());
+        // Second close should also not throw (s3Client is null, so should skip gracefully)
+        assertDoesNotThrow(() -> storage.close());
+    }
 }

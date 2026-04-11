@@ -299,13 +299,18 @@ public class S3ObjectStorage extends AbstractCommunicationChannel {
     }
 
     /**
-     * Close S3 connection.
+     * Close S3 connection and release resources.
+     * Called by the final close() method in AbstractCommunicationChannel.
      */
-    public void close() {
+    protected void doClose() throws ChannelException {
         if (s3Client != null) {
-            s3Client.close();
-            markDisconnected();
-            logger.info("S3 connection closed");
+            try {
+                s3Client.close();
+                logger.info("S3 connection closed");
+            } catch (Exception e) {
+                logger.error("Error closing S3 client", e);
+                throw new ChannelException("Failed to close S3 connection", e);
+            }
         }
     }
 
