@@ -21,8 +21,8 @@ description: "Flow Connect S3 project conventions, build commands, architecture 
 mvn clean compile          # Compile only
 mvn clean test            # Compile + test
 mvn clean package         # Build JAR
-mvn clean install         # Build + deploy to ~/.m2
-mvn clean deploy          # Build + deploy to C:/sysdata/flow/maven
+mvn clean install         # Build + install to ~/.m2/repository
+mvn clean deploy          # Build + publish to GitHub Packages (requires auth)
 ```
 
 ### Common Tasks
@@ -237,38 +237,41 @@ void testMethodName() {
 ## Deployment
 
 ### Local Repository
-Project deploys to: `C:/sysdata/flow/maven`
+`mvn clean install` installs the artifact into the standard local Maven repository (`~/.m2/repository`).
 
-Artifacts after deploy:
-```
-C:\sysdata\flow\maven\com\flow\connect\flow-connect-s3\0.0.1\
-├── flow-connect-s3-0.0.1.jar
-├── flow-connect-s3-0.0.1.pom
-├── flow-connect-s3-0.0.1.jar.md5
-├── flow-connect-s3-0.0.1.jar.sha1
-├── flow-connect-s3-0.0.1.pom.md5
-├── flow-connect-s3-0.0.1.pom.sha1
-└── maven-metadata.xml
-```
+`flow-connect-api` resolves from `~/.m2/repository` (run `mvn clean install` in the sibling `api`
+checkout after API changes) or from GitHub Packages when authenticated. The old shared file
+repository (`C:/sysdata/flow/maven`) is no longer used.
 
-### Deployment Commands
-```bash
-mvn clean install     # Deploy to ~/.m2 (local user repo)
-mvn clean deploy      # Deploy to C:/sysdata/flow/maven (local shared repo)
-```
-
-**When deploying**: Always run `mvn clean install` before `mvn clean deploy` to catch compilation errors early.
+### GitHub Packages
+`<distributionManagement>` points to `https://maven.pkg.github.com/verhese/flowConnect-s3`.
+CI (`.github/workflows/maven.yml`) builds and tests every push/PR, and publishes when a version
+tag is pushed (or on manual dispatch with `publish` enabled). Published versions are immutable.
 
 ### Consumer Usage
-Once deployed, other projects can depend on it:
+Consumer POMs declare the repository (`id: github`, `https://maven.pkg.github.com/verhese/*`):
+
+```xml
+<repositories>
+    <repository>
+        <id>github</id>
+        <url>https://maven.pkg.github.com/verhese/*</url>
+    </repository>
+</repositories>
+```
 
 ```xml
 <dependency>
     <groupId>com.flow.connect</groupId>
     <artifactId>flow-connect-s3</artifactId>
-    <version>0.0.1</version>
+    <version>0.0.3</version>
 </dependency>
 ```
+
+In GitHub Actions, `actions/setup-java` configures the `github` server with the workflow token
+(grant the consuming repository read access to the packages under **Manage Actions access**).
+For local builds, add a `github` server with a classic PAT that has `read:packages` to
+`~/.m2/settings.xml`.
 
 ## Plugin Configuration
 
@@ -279,9 +282,6 @@ Once deployed, other projects can depend on it:
 
 ### Maven Surefire (3.0.0-M9)
 Runs all tests matching `**/*Test.java` pattern.
-
-### Maven Deploy (3.1.1)
-Automatically deploys during `mvn clean install` to local repository.
 
 ### Maven Assembly (3.6.0)
 Creates fat JAR with dependencies:
@@ -355,15 +355,15 @@ try {
 
 ## Related Projects
 
-- **flow-connect-api** (0.0.2): Pure interface definitions, zero dependencies
-- **flow-connect-eongw** (0.0.1): Belgian customs notification gateway (similar deployment pattern)
+- **flow-connect-api** (0.1.1): Pure interface definitions, zero dependencies
+- **flow-connect-eongw** (0.0.3): Belgian customs notification gateway (similar deployment pattern)
 
 All projects share:
 - Same group ID: `com.flow.connect`
 - Same Java version: 25+
 - Same logging stack: SLF4J 2.0.7 + Logback 1.5.32
 - Same test framework: JUnit 5.9.2
-- Same deployment target: `C:/sysdata/flow/maven`
+- Same deployment target: GitHub Packages
 
 ## Documentation
 

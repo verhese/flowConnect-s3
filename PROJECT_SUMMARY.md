@@ -448,27 +448,32 @@ flow-connect-s3
 
 ## Deployment Architecture
 
-### Local Repository Deployment
+### Repository Deployment
 
 ```
 Flow Connect Maven Ecosystem
     ↓
-C:\sysdata\flow\maven  (shared repository)
-    ├── com.flow.connect.flow-connect-api (0.0.2)
-    ├── com.flow.connect.flow-connect-s3 (0.0.1)
-    └── com.flow.connect.flow-connect-eongw (0.0.1)
+GitHub Packages (https://maven.pkg.github.com/verhese/*)
+    ├── com.flow.connect:flow-connect-api (0.1.1)
+    ├── com.flow.connect:flow-connect-s3 (0.0.3)
+    └── com.flow.connect:flow-connect-eongw (0.0.3)
 ```
+
+Locally, `mvn clean install` installs `flow-connect-s3` into the standard Maven
+local repository (`~/.m2/repository`) after installing `flow-connect-api` the same
+way from its checkout.
 
 ### Deployment Process
 
 1. **Compile**: `mvn clean compile` (validates syntax)
 2. **Test**: `mvn clean test` (verifies functionality)
 3. **Package**: `mvn clean package` (builds JAR)
-4. **Deploy**: `mvn clean install` (copies JAR to repository)
+4. **Install**: `mvn clean install` (installs to `~/.m2/repository`)
+5. **Publish**: push a version tag (CI runs `mvn deploy` to GitHub Packages)
 
 ### Version Management
 
-- **Current**: 0.0.1 (development)
+- **Current**: 0.0.3 (development)
 - **Next**: 0.1.0 (feature release candidate)
 - **Versioning Scheme**: Semantic versioning (major.minor.patch)
 

@@ -14,12 +14,21 @@ Get up and running with S3 Object Storage in 10 minutes.
 In your `pom.xml`:
 
 ```xml
+<repositories>
+    <repository>
+        <id>github</id>
+        <url>https://maven.pkg.github.com/verhese/*</url>
+    </repository>
+</repositories>
+
 <dependency>
     <groupId>com.flow.connect</groupId>
     <artifactId>flow-connect-s3</artifactId>
-    <version>0.0.1</version>
+    <version>0.0.3</version>
 </dependency>
 ```
+
+See [README.md](README.md#add-as-maven-dependency) for GitHub Packages authentication.
 
 Then run:
 ```bash

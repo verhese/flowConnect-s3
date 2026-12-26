@@ -57,11 +57,27 @@ flow-connect-s3/
 <dependency>
     <groupId>com.flow.connect</groupId>
     <artifactId>flow-connect-s3</artifactId>
-    <version>0.0.1</version>
+    <version>0.0.3</version>
 </dependency>
 ```
 
-**Note**: Requires flow-connect-s3 to be installed in your Maven repository. See [Installation Guide](DEPLOYMENT.md) for setup.
+Artifacts are published to GitHub Packages (`https://maven.pkg.github.com/verhese/flowConnect-s3`)
+and resolve `flow-connect-api` from the same registry.
+
+- **GitHub Actions**: `actions/setup-java` configures the `github` server with the workflow token.
+  Grant the consuming repository read access to the `flow-connect-api` and `flow-connect-s3`
+  packages under package settings → **Manage Actions access**.
+- **Local builds**: add a `github` server to `~/.m2/settings.xml` with a classic PAT that has
+  `read:packages`. Consumers declare:
+
+```xml
+<repositories>
+    <repository>
+        <id>github</id>
+        <url>https://maven.pkg.github.com/verhese/*</url>
+    </repository>
+</repositories>
+```
 
 ## Quick Start
 
@@ -164,9 +180,13 @@ mvn clean package
 # Build JAR with dependencies
 mvn assembly:single
 
-# Deploy to local Maven repository (~/.m2 and C:\sysdata\flow\maven)
+# Install into the local Maven repository (~/.m2/repository)
 mvn clean install
 ```
+
+`flow-connect-api` is resolved from `~/.m2/repository` (install it first with `mvn clean install`
+in a sibling `api` checkout) or from GitHub Packages when authenticated. Pushing a version tag
+runs the workflow, which builds, tests, and publishes this artifact to GitHub Packages.
 
 ## API Reference
 
@@ -321,10 +341,10 @@ Tests cover:
 
 ## Versioning
 
-- **Project Version**: 0.0.1
+- **Project Version**: 0.0.3
 - **Java Version**: 25+
 - **Maven Version**: 3.8.1+
-- **flow-connect-api Version**: 0.0.2
+- **flow-connect-api Version**: 0.1.1
 
 ## Related Projects
 
@@ -339,5 +359,5 @@ Proprietary — Flow Connect Platform
 
 **Last Updated**: 2024  
 **Repository**: `c:\sysdata\flow\connect\s3`  
-**Build Command**: `mvn clean install`  
-**Deploy Target**: `C:\sysdata\flow\maven`
+**Build Command**: `mvn clean verify`  
+**Deploy Target**: GitHub Packages (published on version tag push)

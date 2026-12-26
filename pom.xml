@@ -69,6 +69,14 @@
         </dependency>
     </dependencies>
 
+    <distributionManagement>
+        <repository>
+            <id>github</id>
+            <name>GitHub Packages (flowConnect-s3)</name>
+            <url>https://maven.pkg.github.com/verhese/flowConnect-s3</url>
+        </repository>
+    </distributionManagement>
+
     <build>
         <finalName>flow-connect-s3</finalName>
         <plugins>
@@ -111,23 +119,11 @@
                 </executions>
             </plugin>
 
-            <!-- Deploy Plugin -->
+            <!-- Deploy Plugin (publishes to GitHub Packages on mvn deploy) -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-deploy-plugin</artifactId>
                 <version>3.1.1</version>
-                <executions>
-                    <execution>
-                        <id>publish-to-local-repo</id>
-                        <phase>install</phase>
-                        <goals>
-                            <goal>deploy</goal>
-                        </goals>
-                        <configuration>
-                            <altDeploymentRepository>local-flow::file:///C:/sysdata/flow/maven</altDeploymentRepository>
-                        </configuration>
-                    </execution>
-                </executions>
             </plugin>
 
             <!-- Assembly Plugin for creating fat JAR -->
@@ -149,15 +145,14 @@
         </plugins>
     </build>
 
-    <!-- Local Repository -->
+    <!-- GitHub Packages (authenticate via the "github" server in settings.xml) -->
     <repositories>
         <repository>
-            <id>local-flow-target</id>
-            <name>Local FlowConnect Build Output</name>
-            <url>file:///C:/sysdata/flow/maven</url>
+            <id>github</id>
+            <name>GitHub Packages (verhese)</name>
+            <url>https://maven.pkg.github.com/verhese/*</url>
             <releases>
                 <enabled>true</enabled>
-                <checksumPolicy>ignore</checksumPolicy>
             </releases>
             <snapshots>
                 <enabled>false</enabled>

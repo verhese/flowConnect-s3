@@ -61,7 +61,7 @@ All library versions are **centralized** here:
 </dependency>
 ```
 
-**Constraint**: Must match version in C:\sysdata\flow\maven. Check before updating.
+**Constraint**: Must match the version installed in `~/.m2/repository` or published to GitHub Packages. Check before updating.
 
 #### Category: AWS SDK v2
 ```xml
@@ -132,28 +132,21 @@ All library versions are **centralized** here:
 
 **What it does**: Runs all `**/*Test.java` files during `mvn test`. Configuration section is minimal because defaults work.
 
-#### Maven Deploy Plugin (3.1.1)
+#### GitHub Packages Deployment
+No `maven-deploy-plugin` execution is bound to the lifecycle. `mvn install` only installs
+into `~/.m2/repository`; publishing uses `<distributionManagement>`:
+
 ```xml
-<plugin>
-    <groupId>org.apache.maven.plugins</groupId>
-    <artifactId>maven-deploy-plugin</artifactId>
-    <version>3.1.1</version>
-    <executions>
-        <execution>
-            <id>publish-to-local-repo</id>
-            <phase>install</phase>
-            <goals>
-                <goal>deploy</goal>
-            </goals>
-            <configuration>
-                <altDeploymentRepository>local-flow::file:///C:/sysdata/flow/maven</altDeploymentRepository>
-            </configuration>
-        </execution>
-    </executions>
-</plugin>
+<distributionManagement>
+    <repository>
+        <id>github</id>
+        <name>GitHub Packages (flowConnect-s3)</name>
+        <url>https://maven.pkg.github.com/verhese/flowConnect-s3</url>
+    </repository>
+</distributionManagement>
 ```
 
-**Key detail**: `<phase>install</phase>` means deployment happens automatically on `mvn clean install`. No separate deploy command needed for local repo.
+**Key detail**: `mvn deploy` publishes to GitHub Packages when the `github` server is authenticated. CI (`.github/workflows/maven.yml`) publishes on version tag pushes; published versions are immutable.
 
 #### Maven Assembly Plugin (3.6.0)
 ```xml
@@ -180,12 +173,11 @@ All library versions are **centralized** here:
 ```xml
 <repositories>
     <repository>
-        <id>local-flow-target</id>
-        <name>Local FlowConnect Build Output</name>
-        <url>file:///C:/sysdata/flow/maven</url>
+        <id>github</id>
+        <name>GitHub Packages (verhese)</name>
+        <url>https://maven.pkg.github.com/verhese/*</url>
         <releases>
             <enabled>true</enabled>
-            <checksumPolicy>ignore</checksumPolicy>
         </releases>
         <snapshots>
             <enabled>false</enabled>
@@ -194,7 +186,7 @@ All library versions are **centralized** here:
 </repositories>
 ```
 
-**What it does**: Tells Maven where to find the `flow-connect-api` dependency (in C:\sysdata\flow\maven instead of Maven Central).
+**What it does**: Tells Maven where to find `flow-connect-api` (published to GitHub Packages). Credentials come from the `github` server in `settings.xml`; `actions/setup-java` configures it in CI. Locally, plain `mvn install` from the sibling `api` checkout also works because Maven consults `~/.m2/repository` first.
 
 **When modifying**: Only if you need to add a new non-public Maven repository.
 
@@ -258,7 +250,7 @@ If you need to run a plugin at a specific Maven phase:
 
 ### Troubleshoot Build Issues
 
-**"Could not find artifact"**: Check `<repositories>` section points to C:/sysdata/flow/maven for local dependencies.
+**"Could not find artifact"**: For `flow-connect-api`, run `mvn clean install` in the sibling `api` checkout (installs to `~/.m2/repository`) or authenticate to GitHub Packages via the `github` server in `settings.xml`.
 
 **Java version mismatch**: Verify `<maven.compiler.release>25</maven.compiler.release>`.
 
@@ -270,17 +262,16 @@ If you need to run a plugin at a specific Maven phase:
 
 Before updating a shared dependency, **verify** in other projects:
 
-- **flow-connect-api** (0.0.2): Check if it defines the same dependency
-- **flow-connect-eongw** (0.0.1): Check its pom.xml for the same library
+- **flow-connect-api** (0.1.1): Check if it defines the same dependency
+- **flow-connect-eongw** (0.0.3): Check its pom.xml for the same library
 
 Sync these versions across all projects:
 - Maven Compiler: 3.13.0
 - Maven Surefire: 3.0.0-M9
-- Maven Deploy: 3.1.1
 - JUnit: 5.9.2
 - SLF4J: 2.0.7
 - Logback: 1.5.32
-- Flow Connect API: 0.0.2
+- Flow Connect API: 0.1.1
 
 ## XML Formatting Rules
 

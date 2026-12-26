@@ -42,11 +42,11 @@ class S3ObjectStorageMinioIntegrationTest {
 
     @BeforeAll
     static void setUp() {
-        minio = new GenericContainer<>("minio/minio:RELEASE.2024-10-02T17-50-41Z")
+        // minio/minio was removed from Docker Hub; Bitnami's legacy mirror ships the same MinIO server
+        minio = new GenericContainer<>("bitnamilegacy/minio:2025.7.23-debian-12-r5")
                 .withEnv("MINIO_ROOT_USER", MINIO_ACCESS_KEY)
                 .withEnv("MINIO_ROOT_PASSWORD", MINIO_SECRET_KEY)
-                .withCommand("server", "/data", "--console-address", ":9001")
-                .withExposedPorts(9000, 9001)
+                .withExposedPorts(9000)
                 .withReuse(true);
         minio.start();
     }
